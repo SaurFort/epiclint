@@ -8,6 +8,10 @@
     "noEmit": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
+    "noImplicitAny": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "types": [
       "node"
     ],

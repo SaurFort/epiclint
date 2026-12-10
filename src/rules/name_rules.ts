@@ -1,12 +1,10 @@
 import {
-    EnumMember,
     isArrowFunction,
     isClassDeclaration,
     isEnumDeclaration,
     isEnumMember,
     isFunctionDeclaration,
     isFunctionExpression,
-    isIdentifier,
     isInterfaceDeclaration,
     isMethodDeclaration,
     isParameterDeclaration,
@@ -14,7 +12,6 @@ import {
     isSourceFile,
     isTypeAliasDeclaration,
     isVariableDeclaration,
-    isVariableStatement,
     Node,
     SourceFile,
 } from "typescript/unstable/ast";

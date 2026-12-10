@@ -1,11 +1,11 @@
 import {
+    getLeadingCommentRanges,
     isClassDeclaration,
     isEnumDeclaration,
     isFunctionDeclaration,
     isInterfaceDeclaration,
     isSourceFile,
     isTypeAliasDeclaration,
-    LineAndCharacter,
     Node,
     SourceFile
 } from "typescript/unstable/ast";
@@ -224,29 +224,41 @@ function checkFmt07(filePath: string, sourceFile: SourceFile, node: Node): LintI
             };
             continue;
         }
+        const comments = getLeadingCommentRanges(sourceFile.text, statement.getFullStart());
+        let startOffset: number = statement.getStart(sourceFile);
+
+        if (comments !== undefined) {
+            for (const comment of comments) {
+                const commentLine: number = sourceFile.getLineAndCharacterOfPosition(
+                    comment.pos
+                ).line;
+
+                if (commentLine > previous.pos.line) {
+                    startOffset = comment.pos;
+                    break;
+                }
+            }
+        }
+
         const current: LocatedNode = {
             node: statement,
-            pos: sourceFile.getLineAndCharacterOfPosition(statement.getStart())
+            pos: sourceFile.getLineAndCharacterOfPosition(startOffset)
         };
         const diff = current.pos.line - previous.pos.line;
 
-        if (diff < 2) {
-            if (isTypeAliasDeclaration(statement)) {
-                if (isTypeAliasDeclaration(previous.node)) {
-                    continue;
-                }
+        if (
+            diff < 2 &&
+            isTypeAliasDeclaration(statement) &&
+            isTypeAliasDeclaration(previous.node)
+        ) {
+            previous = {
+                node: statement,
+                pos: sourceFile.getLineAndCharacterOfPosition(statement.getEnd())
             }
+            continue;
+        }
 
-            issues.push({
-                filePath,
-                line: current.pos.line + 1,
-                column: 1,
-                code: "FMT-07",
-                severity: "minor",
-                message: "Function declarations, classes, and top-level block must be separated" +
-                    " by only one blank line"
-            });
-        } else if (diff > 2) {
+        if (diff !== 2) {
             issues.push({
                 filePath,
                 line: current.pos.line + 1,
