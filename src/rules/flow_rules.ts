@@ -1,8 +1,6 @@
 import {
     Block,
-    DoStatement,
     FunctionDeclaration,
-    IfStatement,
     isBinaryExpression,
     isBlock,
     isConditionalExpression,
@@ -15,7 +13,6 @@ import {
     Node,
     SourceFile,
     SyntaxKind,
-    WhileStatement
 } from "typescript/unstable/ast";
 import { LintIssue, NodeRule } from "../types";
 import { getPosition } from "../utils/position";
